@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="./menu-trials.css?v=1">
 <link rel="stylesheet" href="./content.css?v=3">
 <link rel="stylesheet" href="./catalog.css?v=25">
+<link rel="stylesheet" href="./signature-footer.css?v=1">
+<script defer src="./signature-footer.js?v=1"></script>
 <link rel="stylesheet" href="./project-transition.css">
 <script src="./project-transition.js"></script>
 </head>
@@ -273,15 +275,26 @@
     </ul>
   </section>
 </div>
-  <footer class="portfolio-footer frame" role="contentinfo">
-    <p class="footer-copyright">© 2026</p>
-    <p class="footer-name">raphael regli</p>
-    <p class="footer-agency">ra.re agency</p>
+  <footer class="signature-footer" id="contact" role="contentinfo" aria-labelledby="footer-title">
+    <div class="signature-panel signature-intro" data-signature-panel="intro">
+      <h2 id="footer-title">have something in mind?</h2>
+      <p>swiss-born, berlin-based.</p>
+    </div>
+    <div class="signature-panel signature-contact" data-signature-panel="contact">
+      <a class="cta" href="mailto:hello@ra-re.agency"><span>say hello</span><svg class="cta-icon" aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-up-right"/></svg></a>
+      <a class="signature-email" href="mailto:hello@ra-re.agency">hello@<wbr>ra-re.agency</a>
+    </div>
+    <div class="signature-panel signature-mark" data-signature-panel="mark">
+      <div class="signature-wordmark" role="img" aria-label="ra.re"><img src="./assets/ra-re-wordmark-v1.svg" width="963" height="314" alt="" decoding="sync"></div>
+    </div>
+    <div class="signature-panel signature-utility signature-copy" data-signature-panel="utility"><p>© 2026</p></div>
+    <div class="signature-panel signature-utility signature-person" data-signature-panel="utility"><p>raphael regli</p></div>
+    <div class="signature-panel signature-utility signature-agency" data-signature-panel="utility"><p>ra.re agency</p></div>
+    <div class="signature-panel signature-utility signature-return" data-signature-panel="utility"><a class="cta return-to-top" href="#top"><span>back to top</span><svg class="cta-icon" aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-up-right"/></svg></a></div>
   </footer>
 </section>
 </div>
 </main>
 <a class="cta back-to-top scroll-for-more" href="#about"><svg class="cta-icon" viewBox="0 0 256 256" aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-down"/></svg><span>scroll for more</span></a>
-<a class="back-to-top return-to-top" href="#top" aria-label="Back to top" hidden><svg width="22" height="22" aria-hidden="true" focusable="false"><use href="./assets/interface-icons.svg?v=3#arrow-up"/></svg></a>
 </body>
 </html>

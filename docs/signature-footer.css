@@ -1,0 +1,125 @@
+/* Shared with the production work-index grid; all styles are footer-scoped. */
+.signature-footer {
+  --signature-rule: color-mix(in srgb, white 30%, var(--cobalt));
+  --signature-padding: var(--panel-padding);
+  display: grid;
+  grid-template-columns: repeat(var(--inner-columns), minmax(0, 1fr));
+  grid-auto-rows: var(--module-size);
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--grid-offset);
+  margin-block-start: var(--signature-start-gap, 0px);
+  color: white;
+  background: var(--cobalt);
+}
+.signature-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--signature-rule) .5px, transparent .5px, transparent calc(100% - .5px), var(--signature-rule) calc(100% - .5px)),
+    linear-gradient(to bottom, var(--signature-rule) .5px, transparent .5px, transparent calc(100% - .5px), var(--signature-rule) calc(100% - .5px));
+  background-size: var(--module-size) var(--module-size);
+  background-position: var(--grid-offset) 0, 0 0;
+}
+.signature-panel {
+  min-width: 0;
+  margin: var(--panel-inset);
+  padding: var(--signature-padding);
+  background: var(--cobalt);
+}
+.signature-intro {
+  grid-column: 1 / span 4;
+  grid-row: 2 / span var(--signature-intro-rows, 2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+}
+.signature-intro h2 {
+  font: 400 clamp(28px, 3.8vw, 60px)/1.04 var(--sans);
+  letter-spacing: -.045em;
+}
+.signature-intro p { font: 400 clamp(17px, 1.8vw, 24px)/1.35 var(--sans); }
+.signature-contact {
+  grid-column: 6 / -1;
+  grid-row: 2 / span var(--signature-contact-rows, 2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+.signature-footer a { color: inherit; }
+.signature-footer .cta { color: inherit; white-space: normal; }
+.signature-email {
+  max-width: 100%;
+  font: 400 clamp(18px, 2.1vw, 30px)/1.2 var(--sans);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.signature-footer a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+@media (hover: hover) { .signature-email:hover { text-decoration: underline; text-underline-offset: .15em; } }
+.signature-mark {
+  grid-column: 1 / -1;
+  grid-row: var(--signature-mark-start, 4) / span var(--signature-mark-rows, 4);
+  display: grid;
+  place-items: center;
+  overflow: clip;
+}
+.signature-wordmark {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 963 / 314;
+  overflow: hidden;
+  pointer-events: none;
+}
+.signature-wordmark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.signature-utility {
+  grid-row: var(--signature-utility-start, 8) / span var(--signature-utility-rows, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font: var(--type-footer);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.signature-copy { grid-column: 1 / span 2; }
+.signature-person { grid-column: 3 / span 2; }
+.signature-agency { grid-column: 5 / span 2; }
+.signature-return { grid-column: 7 / -1; }
+.signature-return .cta { justify-content: center; }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .signature-copy { grid-column: 1; }
+  .signature-person { grid-column: 2 / span 2; }
+  .signature-agency { grid-column: 4 / span 2; }
+  .signature-return { grid-column: 6 / -1; }
+}
+@media (min-width: 1600px) {
+  .signature-intro { grid-column: 1 / span 8; }
+  .signature-contact { grid-column: 12 / -1; }
+  .signature-copy { grid-column: 1 / span 3; }
+  .signature-person { grid-column: 5 / span 3; }
+  .signature-agency { grid-column: 9 / span 3; }
+  .signature-return { grid-column: 13 / -1; }
+}
+@media (max-width: 720px) {
+  .signature-intro { grid-column: 1 / -1; }
+  .signature-intro h2 { font-size: clamp(32px, 9.3vw, 48px); }
+  .signature-intro p { font-size: 17px; }
+  .signature-contact { grid-column: 1 / -1; grid-row: var(--signature-contact-start, 6) / span var(--signature-contact-rows, 3); }
+  .signature-email { font-size: clamp(20px, 6.6vw, 28px); }
+  .signature-utility { grid-column: 1 / -1; }
+  .signature-person { grid-row-start: var(--signature-person-start, 13); }
+  .signature-agency { grid-row-start: var(--signature-agency-start, 14); }
+  .signature-return { grid-row-start: var(--signature-return-start, 15); }
+}
