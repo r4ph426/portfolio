@@ -106,7 +106,12 @@ html:active-view-transition-type(project-open, project-return) .header-contact {
   mix-blend-mode: normal;
 }
 
-/* Keep three rows between the About panel and the ribbon's scroll handoff. */
+/* Keep the portrait and About panel aligned after the ribbon's scroll handoff. */
+.work-intro > .about-portrait,
 .work-intro > .about-panel {
   margin-block-start: calc(3 * var(--module-size));
+}
+
+@media (max-width: 720px) {
+  .work-intro > .about-panel { margin-block-start: var(--module-size); }
 }

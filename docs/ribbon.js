@@ -996,7 +996,7 @@ if (workIntro) {
   nativeScroll.addEventListener('change', finishTransition);
 }
 
-const workPanels = workIndex?.querySelectorAll('.work-intro > .ribbon-intro');
+const workPanels = workIndex?.querySelectorAll('.work-intro > .ribbon-intro, .work-intro > .about-portrait');
 if (workPanels?.length) {
   const paper = workIndex.closest('.paper');
   const canvas = document.createElement('canvas');
