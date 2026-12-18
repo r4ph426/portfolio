@@ -240,6 +240,7 @@ a{color:inherit;text-underline-offset:.24em}
 }
 .work-index,
 .case-study,
+.signature-header,
 .work-case-page > .portfolio-footer{
   --inner-columns:7;
   --module-size:calc(100cqw / (var(--inner-columns) + 1));
@@ -410,6 +411,7 @@ a{color:inherit;text-underline-offset:.24em}
 @media(min-width:1600px){
   .work-index,
   .case-study,
+  .signature-header,
   .work-case-page > .portfolio-footer{--inner-columns:15}
   .portfolio-footer .footer-agency{grid-column:-3}
 }

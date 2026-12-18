@@ -1,0 +1,125 @@
+/* Signature dot uses the same grid width as the work index and case pages. */
+.hero-menu.signature-header {
+  container-type: inline-size;
+  display: block;
+  height: 60px;
+  padding: 0;
+  z-index: 4;
+  color: var(--ink);
+  background: transparent;
+}
+.signature-header:not(:has(:focus-visible)) {
+  top: min(0px, var(--intro-top, 60px) - 60px);
+}
+.signature-header nav {
+  --label-gap: clamp(32px, 3.8vw, 46px);
+  --marker-space: 1.15em;
+  --target: 44px;
+  /* Center the envelope between the rightmost grid rule and the page edge. */
+  --mail-center: calc(var(--grid-offset) / 2);
+  position: relative;
+  inset: auto;
+  transform: none;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: var(--label-gap);
+  padding: 0 max(0px, var(--mail-center) - var(--target) / 2) 0 clamp(20px, 2.5vw, 56px);
+  background: transparent;
+  border: 0;
+  font: 400 clamp(17px, 2.1vw, 21px)/44px var(--sans);
+  letter-spacing: -.043em;
+}
+.signature-header nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* Match the inline baseline and measure both gaps from the visible lettering. */
+.signature-header nav .nav-brand {
+  --wordmark-height: 1.2ex;
+  --wordmark-width: calc(var(--wordmark-height) * 963 / 314);
+  display: block;
+  width: var(--wordmark-width);
+  margin-inline: min(0px, (var(--wordmark-width) - var(--target)) / 2);
+  text-align: center;
+  color: var(--cobalt);
+}
+.nav-brand::before,
+.nav-brand .nav-white::before {
+  content: "";
+  display: inline-block;
+  vertical-align: baseline;
+  width: var(--wordmark-width);
+  height: var(--wordmark-height);
+  background: currentColor;
+  mask: url("./assets/ra-re-wordmark-v1.svg") center / contain no-repeat;
+}
+.signature-header nav a:not(.nav-brand, .nav-email, .nav-back) {
+  margin-left: calc(-1 * var(--marker-space));
+  padding-left: var(--marker-space);
+}
+.signature-header .nav-email { margin-left: auto; }
+.nav-email .cta-icon { width: 22px; height: 22px; }
+.nav-back .cta-icon { width: 1em; height: 1em; }
+.signature-header .short-label { display: none; }
+.signature-header [aria-current] { color: var(--cobalt); }
+.signature-header [aria-current]:not(.nav-brand)::before,
+.signature-header [aria-current]:not(.nav-brand) .nav-white::before {
+  content: "";
+  position: absolute;
+  left: .33em;
+  top: calc(50% - .22em);
+  width: .44em;
+  height: .44em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.signature-header a:focus-visible {
+  outline-color: var(--cobalt);
+  box-shadow: 0 0 0 5px white;
+}
+@media (hover: hover) {
+  .signature-header .nav-email:hover { color: var(--cobalt); }
+  .signature-header a:not([aria-current]):hover :is(.long-label, .short-label) {
+    text-decoration: underline 1px;
+    text-underline-offset: .21em;
+  }
+}
+/* Only the parts crossing a photo or cobalt field switch to white. */
+.signature-header .nav-white {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  padding-left: inherit;
+  pointer-events: none;
+  user-select: none;
+  color: white;
+  filter: drop-shadow(0 0 1px var(--cobalt)) drop-shadow(0 0 1px var(--cobalt));
+}
+.signature-header .nav-brand .nav-white { display: block; }
+.contact-sheet .work-register { clip-path: inset(var(--nav-overlap, 0px) 0 0); }
+#profile:target { translate: none !important; }
+@media (max-width: 720px) {
+  .signature-header nav {
+    /* The half column is too narrow for the target. Use the last full cell. */
+    --mail-center: var(--module-size);
+    --label-gap: clamp(30px, 7vw, 36px);
+    padding-left: 5%;
+    font-size: clamp(15px, 4vw, 19px);
+  }
+  .signature-header nav a { gap: 4px; }
+  .signature-header .long-label { display: none; }
+  .signature-header .short-label { display: inline; }
+}
