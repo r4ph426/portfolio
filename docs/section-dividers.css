@@ -247,7 +247,7 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
 
 /* Stacked titles live inside the existing opaque panels. */
 #work-grid:has(.contact-sheet) .section-title {
-  font: 400 6.7cqw/.86 var(--sans);
+  font: 400 6.7cqw/.72 var(--sans);
   color: var(--ink);
   letter-spacing: -.045em;
   margin-inline-start: -.04em;
@@ -266,6 +266,7 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
 
 @media (min-width: 721px) {
   .work-browser.contact-sheet {
+    --list-start: 1;
     --list-columns: 3;
     --art-columns: 4;
     grid-template-columns: repeat(var(--inner-columns), minmax(0, 1fr));
@@ -274,7 +275,7 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
   }
   .contact-sheet .work-register {
     display: block;
-    grid-area: 1 / 1 / 2 / span var(--list-columns);
+    grid-area: 1 / var(--list-start) / 2 / span var(--list-columns);
     background: white;
     margin: var(--panel-inset);
   }
@@ -313,6 +314,10 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
     object-position: 50% 40%;
   }
   .contact-sheet .work-art [data-project="jogo-bonito"] { scale: 1.25; }
+}
+/* Leave the first full module empty on desktop. The wide grid already has a spare column. */
+@media (min-width: 1024px) {
+  .work-browser.contact-sheet { --list-start: 2; --art-columns: 3; }
 }
 @media (min-width: 1600px) {
   .work-browser.contact-sheet { --list-columns: 6; --art-columns: 8; }
