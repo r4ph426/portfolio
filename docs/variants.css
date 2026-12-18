@@ -395,14 +395,17 @@ a{color:inherit;text-underline-offset:.24em}
 .work-index > .work-intro{
   display:grid;
   grid-template-columns:1fr;
-  padding-top:var(--module-size);
+  padding-top:calc(2 * var(--module-size));
 }
 .work-index .ribbon-intro{
   align-content:center;
 }
 @media(min-width:721px){
   .work-index > .work-intro{grid-template-columns:repeat(var(--inner-columns),minmax(0,1fr))}
-  .work-index .ribbon-intro{grid-column:1/-1}
+  .work-index .ribbon-intro{
+    grid-column:1/-1;
+    scroll-margin-top:calc(96px + var(--module-size));
+  }
 }
 @media(min-width:1600px){
   .work-index,

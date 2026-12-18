@@ -952,7 +952,6 @@ function panelTop(panel) {
 
 if (aboutPanel) {
   const heroRestLimit = 12;
-  const gridLandingInset = 96;
   const arrivalTolerance = 2;
   const transitionDuration = 2000;
   let previousScroll = window.scrollY;
@@ -969,7 +968,9 @@ if (aboutPanel) {
   }
 
   function gridLanding() {
-    return Math.round(window.scrollY + panelTop(aboutPanel) - gridLandingInset);
+    // Keep the same empty grid row above About for scrolling and anchor links.
+    const inset = parseFloat(getComputedStyle(aboutPanel).scrollMarginTop);
+    return Math.round(window.scrollY + panelTop(aboutPanel) - inset);
   }
 
   function finishTransition() {
