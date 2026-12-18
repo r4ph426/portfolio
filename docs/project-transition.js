@@ -2,7 +2,7 @@
   const siteRoot = new URL(".", document.currentScript.src);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const homePanels = [
-    ".ribbon-hero", ".about-panel", ".project-group > h2", ".project-card"
+    ".ribbon-hero", ".about-panel", ".work-browser"
   ].join(", ");
   const casePanels = [
     ".case-study > :not(.case-gallery, .case-back)", ".case-study > .case-gallery > *"
