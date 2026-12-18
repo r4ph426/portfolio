@@ -1,5 +1,6 @@
 /* The split bisects the centre square on both the 7 and 15 column grids. */
-#more-work { padding-top: var(--module-size); }
+/* The footer already rounds its start up to the next grid line. */
+#more-work { padding-block: calc(2 * var(--module-size)) var(--module-size); }
 .hero-menu[data-chapter="2"] { background: white; }
 .work-browser {
   --nav-height: 60px;
@@ -35,6 +36,7 @@
 @media (min-width: 721px) {
   .work-browser::after { color: rgb(25 57 255 / .12); }
 }
+.work-register { display: contents; }
 .work-heading,
 .work-entries {
   grid-column: 1;
@@ -140,6 +142,20 @@
   @keyframes reveal-work { from { opacity: .5; } }
 }
 
+@media (min-width: 721px) {
+  /* Let the artwork span from the split to the grid. Keep the labels inset. */
+  .work-art {
+    margin: 4px calc(var(--grid-offset) - var(--edge)) 4px calc(-1 * var(--inside));
+    overflow: hidden;
+  }
+  /* Trim the empty space baked into individual covers. */
+  .work-art [data-project="wechselspiel"] { scale: 1.18; }
+  .work-art [data-project="cariad-futures-2025-plus"] { scale: 1.55; }
+  .work-art [data-project="licensight"] { scale: 1.32; }
+  .work-art [data-project="jogo-bonito"] { scale: 1.10; }
+  .work-diagram { max-height: min(100%, 50cqw - var(--grid-offset)); }
+}
+
 @media (max-width: 720px) {
   .work-browser {
     --preview-height: clamp(152px, 100svh - 700px, 300px);
@@ -153,7 +169,8 @@
     z-index: 1;
     grid-area: 2 / 1;
     height: var(--preview-height);
-    padding: 0 var(--edge);
+    margin-inline: var(--grid-offset);
+    padding: 0 calc(var(--edge) - var(--grid-offset));
     background: var(--cobalt);
     color: white;
   }
@@ -173,4 +190,154 @@
   }
   .work-entries a:focus-visible { outline-offset: -1px; }
   .work-preview:focus-visible { outline-color: white; }
+}
+
+/* Leave the page grid exposed everywhere except the two occupied panels. */
+.work-browser.contact-sheet {
+  --hairline: #d7d9de;
+  --inset: clamp(10px, 1.3vw, 22px);
+  height: calc-size(auto, round(up, size, var(--module-size)));
+  color: var(--ink);
+  background: transparent;
+}
+.contact-sheet::before,
+.contact-sheet::after { content: none; }
+/* Half-pixel grid strokes can disappear when the browser is zoomed out. */
+@media (resolution < 1dppx) {
+  .work-index:has(.contact-sheet)::before {
+    background-image:
+      linear-gradient(to right, var(--gridline) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--gridline) 1px, transparent 1px);
+  }
+}
+.contact-sheet .work-heading > span,
+.contact-sheet .work-position,
+.contact-sheet .work-discipline { color: #565864; }
+.contact-sheet .work-entries a {
+  grid-template-columns: clamp(17px, 1.5vw, 30px) auto minmax(0, 1fr) auto;
+  column-gap: clamp(8px, .95vw, 20px);
+  border-top: 1px solid var(--hairline);
+  font-size: clamp(18px, 2.04vw, 37px);
+  letter-spacing: -.032em;
+  color: var(--ink);
+}
+.contact-sheet li:last-child a { border-bottom: 1px solid var(--hairline); }
+.contact-sheet .work-number { transform: none; color: #62646f; }
+.contact-sheet .work-entries a[aria-current],
+.contact-sheet [aria-current] .work-number,
+.contact-sheet .work-caption .cta { color: var(--cobalt); }
+.contact-sheet .work-entries a:focus-visible,
+.contact-sheet .work-preview:focus-visible { outline-color: var(--cobalt); }
+.contact-sheet .work-preview:not([href]) .cta { display: none; }
+.contact-sheet .work-caption { min-height: 44px; }
+.work-thumb {
+  position: relative;
+  width: clamp(40px, min(4.4vw, 6.8svh), 78px);
+  height: clamp(24px, min(2.65vw, 4.1svh), 46px);
+  max-height: none;
+  background: #f3f4f8;
+  object-fit: cover;
+}
+img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
+.work-thumb.work-diagram i { border-width: 1px; }
+.work-thumb.work-diagram .cover-composition { scale: .8; }
+.work-thumb.cover-sequence .cover-composition { scale: .6 .85; }
+:is(#wechselspiel, #licensight, #jogo-bonito) .work-thumb { object-fit: contain; }
+[aria-current] > .work-thumb { outline: 1.5px solid var(--cobalt); outline-offset: 2px; }
+
+/* Stacked titles live inside the existing opaque panels. */
+#work-grid:has(.contact-sheet) .section-title {
+  font: 400 6.7cqw/.86 var(--sans);
+  color: var(--ink);
+  letter-spacing: -.045em;
+  margin-inline-start: -.04em;
+}
+#work-grid:has(.contact-sheet) .section-title span {
+  display: block;
+  color: var(--cobalt);
+}
+#work-grid .contact-sheet .work-heading {
+  display: grid;
+  justify-content: stretch;
+  padding-block: var(--inset) calc(2 * var(--inset));
+}
+#work-grid .contact-sheet .work-heading > * { grid-area: 1 / 1; }
+#work-grid .contact-sheet .work-heading > span { place-self: end; }
+
+@media (min-width: 721px) {
+  .work-browser.contact-sheet {
+    --list-columns: 3;
+    --art-columns: 4;
+    grid-template-columns: repeat(var(--inner-columns), minmax(0, 1fr));
+    grid-template-rows: auto;
+    padding-inline: var(--grid-offset);
+  }
+  .contact-sheet .work-register {
+    display: block;
+    grid-area: 1 / 1 / 2 / span var(--list-columns);
+    background: white;
+    margin: var(--panel-inset);
+  }
+  .contact-sheet :is(.work-heading, .work-entries) {
+    padding-inline: var(--inset);
+  }
+  .contact-sheet .work-entries {
+    min-height: calc(var(--field-height) - 2 * var(--air) - 1.4em - 2 * var(--panel-inset));
+  }
+  /* The plate fills whole cells. Its contents can stick on short screens. */
+  .contact-sheet .work-preview,
+  .contact-sheet:has(.work-preview:not([hidden]))::after {
+    grid-area: 1 / span var(--art-columns) / 2 / -1;
+    margin: var(--panel-inset);
+  }
+  .contact-sheet:has(.work-preview:not([hidden]))::after {
+    content: "";
+    position: static;
+    width: auto;
+    border: 0;
+    background: white;
+  }
+  .contact-sheet .work-preview {
+    padding-inline: var(--inset);
+    height: calc(var(--field-height) - 2 * var(--panel-inset));
+    z-index: 1;
+  }
+  .contact-sheet .work-art {
+    margin: 14px 0;
+  }
+  .contact-sheet .work-diagram:not(.work-thumb) {
+    max-height: min(100%, var(--art-columns) * var(--module-size) - 2 * var(--inset) - 2 * var(--panel-inset));
+  }
+  .contact-sheet .work-art [data-project="wechselspiel"] {
+    scale: 1.55;
+    object-position: 50% 40%;
+  }
+  .contact-sheet .work-art [data-project="jogo-bonito"] { scale: 1.25; }
+}
+@media (min-width: 1600px) {
+  .work-browser.contact-sheet { --list-columns: 6; --art-columns: 8; }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+  .contact-sheet .work-entries a { font-size: 2.25vw; }
+}
+@media (max-width: 720px) {
+  #work-grid:has(.contact-sheet) .section-title { font-size: 14cqw; }
+  #work-grid .contact-sheet .work-heading { padding-block: 20px 28px; }
+  .work-browser.contact-sheet {
+    --preview-height: round(nearest, clamp(152px, 100svh - 700px, 300px), var(--module-size));
+    grid-template-rows: var(--preview-height) 1fr;
+  }
+  .contact-sheet .work-register {
+    display: block;
+    grid-row: 2;
+    margin-inline: var(--grid-offset);
+    background: white;
+  }
+  .contact-sheet :is(.work-heading, .work-entries) { padding-inline: var(--inset); }
+  .contact-sheet .work-preview { grid-row: 1; background: white; }
+  .contact-sheet .work-entries a {
+    grid-template-columns: 17px auto minmax(0, 1fr) auto;
+    font-size: clamp(16px, 5.2vw, 23px);
+    column-gap: clamp(6px, 2.2vw, 14px);
+  }
 }

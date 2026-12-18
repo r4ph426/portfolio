@@ -16,8 +16,8 @@
 <script defer src="./signature-footer.js?v=1"></script>
 <link rel="stylesheet" href="./project-transition.css?v=2">
 <script src="./project-transition.js?v=2"></script>
-<link rel="stylesheet" href="./section-dividers.css?v=5">
-<script defer src="./section-dividers.js?v=2"></script>
+<link rel="stylesheet" href="./section-dividers.css?v=9">
+<script defer src="./section-dividers.js?v=5"></script>
 </head>
 <body class="ribbon-page">
 <main id="top">
@@ -79,7 +79,7 @@
     </figure>
     <section class="ribbon-intro about-panel" id="profile" aria-labelledby="profile-title">
       <div class="hero-note">
-        <h1 id="profile-title">About me</h1>
+        <h1 class="section-title" id="profile-title">about <span>me</span></h1>
       </div>
       <p>My name is Rapha and I’m a design manager at Tangity. I’ve led digital product work at Volkswagen Digital:Lab and design teams at Edenspiekermann.</p>
       <p>Swiss-born, Berlin-based.<br>I make complex products tangible.</p>
@@ -89,69 +89,71 @@
     </section>
   </div>
   <div id="more-work">
-    <section class="work-browser" id="work-divider" aria-labelledby="work-title">
-      <header class="work-heading">
-        <h2 id="work-title">selected work</h2>
-        <span>13 projects</span>
-      </header>
-      <ol class="work-entries">
-        <li><a id="wechselspiel" href="work/wechselspiel.html" data-discipline="visual identity" aria-current="true">
-          <span class="work-number">01</span><span>wechselspiel</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="design-daily" href="work/design-daily.html" data-discipline="design journal">
-          <span class="work-number">02</span><span>design / daily</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="deck-studio" href="work/deck-studio.html" data-discipline="design tooling">
-          <span class="work-number">03</span><span>deck studio</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="comdirect" href="work/comdirect.html" data-discipline="design sprint">
-          <span class="work-number">04</span><span>comdirect / verification</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="comdirect-antragsstrecke" href="work/comdirect-antragsstrecke.html" data-discipline="product design">
-          <span class="work-number">05</span><span>comdirect / onboarding</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="comdirect-self-help" href="work/comdirect-self-help.html" data-discipline="ux research">
-          <span class="work-number">06</span><span>comdirect / help</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="autoscout24" href="work/autoscout24.html" data-discipline="product vision">
-          <span class="work-number">07</span><span>autoscout24</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="cariad-futures-2025-plus" href="work/cariad-futures-2025-plus.html" data-discipline="future mobility">
-          <span class="work-number">08</span><span>cariad</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="licensight" href="work/licensight.html" data-discipline="brand identity">
-          <span class="work-number">09</span><span>licensight</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="zulu5" href="work/zulu5.html" data-discipline="digital brand">
-          <span class="work-number">10</span><span>zulu5</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="telekom" href="work/telekom.html" data-discipline="prototyping">
-          <span class="work-number">11</span><span>deutsche telekom</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="teambank" href="work/teambank.html" data-discipline="microsites">
-          <span class="work-number">12</span><span>teambank</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-        <li><a id="jogo-bonito" href="work/jogo-bonito.html" data-discipline="ep artwork">
-          <span class="work-number">13</span><span>jogo bonito</span>
-          <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
-        </a></li>
-      </ol>
-      <a class="work-preview" href="work/wechselspiel.html" aria-label="View project: wechselspiel">
+    <section class="work-browser contact-sheet" id="work-divider" aria-labelledby="work-title">
+      <div class="work-register">
+        <header class="work-heading">
+          <h2 class="section-title" id="work-title">selected <span>work</span></h2>
+          <span>13 projects</span>
+        </header>
+        <ol class="work-entries">
+          <li><a id="wechselspiel" href="work/wechselspiel.html" data-discipline="visual identity">
+            <span class="work-number">01</span><span class="work-name">wechselspiel</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="design-daily" href="work/design-daily.html" data-discipline="design journal">
+            <span class="work-number">02</span><span class="work-name">design / daily</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="deck-studio" href="work/deck-studio.html" data-discipline="design tooling">
+            <span class="work-number">03</span><span class="work-name">deck studio</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="comdirect" href="work/comdirect.html" data-discipline="design sprint">
+            <span class="work-number">04</span><span class="work-name">comdirect / verification</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="comdirect-antragsstrecke" href="work/comdirect-antragsstrecke.html" data-discipline="product design">
+            <span class="work-number">05</span><span class="work-name">comdirect / onboarding</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="comdirect-self-help" href="work/comdirect-self-help.html" data-discipline="ux research">
+            <span class="work-number">06</span><span class="work-name">comdirect / help</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="autoscout24" href="work/autoscout24.html" data-discipline="product vision">
+            <span class="work-number">07</span><span class="work-name">autoscout24</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="cariad-futures-2025-plus" href="work/cariad-futures-2025-plus.html" data-discipline="future mobility">
+            <span class="work-number">08</span><span class="work-name">cariad</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="licensight" href="work/licensight.html" data-discipline="brand identity">
+            <span class="work-number">09</span><span class="work-name">licensight</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="zulu5" href="work/zulu5.html" data-discipline="digital brand">
+            <span class="work-number">10</span><span class="work-name">zulu5</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="telekom" href="work/telekom.html" data-discipline="prototyping">
+            <span class="work-number">11</span><span class="work-name">deutsche telekom</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="teambank" href="work/teambank.html" data-discipline="microsites">
+            <span class="work-number">12</span><span class="work-name">teambank</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+          <li><a id="jogo-bonito" href="work/jogo-bonito.html" data-discipline="ep artwork">
+            <span class="work-number">13</span><span class="work-name">jogo bonito</span>
+            <svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-left"/></svg>
+          </a></li>
+        </ol>
+      </div>
+      <a class="work-preview" hidden>
         <span class="work-position" aria-hidden="true">01 / 13</span>
         <span class="work-art">
-          <img data-project="wechselspiel" src="./media/wechselspiel/greek-head.png" alt="Blue sculpture from the Wechselspiel identity" loading="lazy">
+          <img data-project="wechselspiel" hidden src="./media/wechselspiel/greek-head.png" alt="Blue sculpture from the Wechselspiel identity" loading="lazy">
           <img data-project="design-daily" src="./media/design-daily/edition.jpg" alt="Design / daily journal edition" loading="lazy" hidden>
           <img data-project="deck-studio" src="./media/deck-studio/export-example.png" alt="Exported Tangity slide from Deck Studio" loading="lazy" hidden>
           <span data-project="comdirect" class="work-diagram cover-sequence" aria-hidden="true" hidden><span class="cover-composition"><i></i><i></i><i></i></span></span>

@@ -8,49 +8,81 @@
   const discipline = preview.querySelector('.work-discipline');
   const artwork = new Map([...preview.querySelectorAll('[data-project]')]
     .map(node => [node.dataset.project, node]));
-  let current = links[0];
+  let current = null;
 
-  function select(link) {
-    if (link === current) return;
+  for (const link of links) {
+    const thumb = artwork.get(link.id).cloneNode(true);
+    thumb.hidden = false;
+    thumb.removeAttribute('data-project');
+    thumb.classList.add('work-thumb');
+    thumb.setAttribute('aria-hidden', 'true');
+    link.querySelector('.work-number').after(thumb);
+  }
+
+  function clearPreview() {
+    if (!current) return;
     current.removeAttribute('aria-current');
     artwork.get(current.id).hidden = true;
+    current = null;
+    preview.hidden = true;
+    preview.removeAttribute('href');
+  }
+
+  function select(link, interactive = false) {
+    if (link === current && preview.hasAttribute('href') === interactive) return;
+    clearPreview();
     current = link;
     link.setAttribute('aria-current', 'true');
     artwork.get(link.id).hidden = false;
-    preview.href = link.href;
-    preview.setAttribute('aria-label', 'View project: ' + link.children[1].textContent);
+    preview.hidden = false;
+    if (interactive) preview.href = link.href;
+    preview.setAttribute('aria-label', 'View project: ' + link.querySelector('.work-name').textContent);
     position.textContent = link.querySelector('.work-number').textContent + ' / ' + links.length;
     discipline.textContent = link.dataset.discipline;
   }
 
   for (const link of links) {
-    // Movement avoids changing a restored selection under a stationary cursor.
-    link.addEventListener('pointermove', event => {
+    link.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'touch') select(link);
     });
-    link.addEventListener('focus', () => select(link));
+    link.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' && current === link) clearPreview();
+    });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) select(link);
+    });
+    link.addEventListener('blur', () => {
+      if (current === link && !preview.hasAttribute('href')) clearPreview();
+    });
     link.addEventListener('click', event => {
       const touch = event.pointerType === 'touch' ||
         (!event.pointerType && event.detail && matchMedia('(hover: none)').matches);
       if (touch) {
         event.preventDefault();
-        select(link);
+        select(link, true);
       }
     });
   }
+
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest('.work-entries a, .work-preview')) clearPreview();
+  });
+  section.addEventListener('keydown', event => {
+    if (event.key === 'Escape') clearPreview();
+  });
+  window.addEventListener('pagehide', clearPreview);
 
   // Existing case studies link back to the original project fragments.
   function restoreProject() {
     const link = links.find(item => '#' + item.id === location.hash);
     if (!link) return;
-    select(link);
+    // Fragment navigation focuses the return link without a user hover.
+    if (current === link && !link.matches(':hover')) clearPreview();
     section.scrollIntoView({block: 'start'});
     link.scrollIntoView({block: 'nearest'});
   }
   window.addEventListener('hashchange', restoreProject);
   window.addEventListener('load', restoreProject);
-  const initial = links.find(item => '#' + item.id === location.hash);
-  if (initial) select(initial);
 
   // Warm the other covers just before the list enters the viewport.
   const observer = new IntersectionObserver(entries => {
