@@ -12,22 +12,18 @@
   top: min(0px, var(--intro-top, 60px) - 60px);
 }
 .signature-header nav {
-  --label-gap: clamp(32px, 3.8vw, 46px);
-  --marker-space: 1.15em;
-  --target: 44px;
-  /* Center the envelope between the rightmost grid rule and the page edge. */
-  --mail-center: calc(var(--grid-offset) / 2);
+  --columns: repeat(var(--inner-columns), minmax(0, 1fr));
   position: relative;
   inset: auto;
   transform: none;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: var(--grid-offset) var(--columns) var(--grid-offset);
+  place-items: center;
   height: 100%;
-  gap: var(--label-gap);
-  padding: 0 max(0px, var(--mail-center) - var(--target) / 2) 0 clamp(20px, 2.5vw, 56px);
+  padding: 0;
   background: transparent;
   border: 0;
-  font: 400 clamp(17px, 2.1vw, 21px)/44px var(--sans);
+  font: 400 clamp(14px, var(--module-size) / 7.5, 21px)/44px var(--sans);
   letter-spacing: -.043em;
 }
 .signature-header nav a {
@@ -35,23 +31,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: none;
   gap: 6px;
-  min-width: var(--target);
-  min-height: var(--target);
+  min-width: min(44px, var(--module-size));
+  min-height: 44px;
   padding: 0;
   white-space: nowrap;
   text-decoration: none;
 }
-/* Match the inline baseline and measure both gaps from the visible lettering. */
+/* Keep the original SVG on the same baseline as the two labels. */
 .signature-header nav .nav-brand {
   --wordmark-height: 1.2ex;
   --wordmark-width: calc(var(--wordmark-height) * 963 / 314);
   display: block;
   width: var(--wordmark-width);
-  margin-inline: min(0px, (var(--wordmark-width) - var(--target)) / 2);
   text-align: center;
-  color: var(--cobalt);
+  color: var(--ink);
 }
 .nav-brand::before,
 .nav-brand .nav-white::before {
@@ -63,20 +57,18 @@
   background: currentColor;
   mask: url("./assets/ra-re-wordmark-v1.svg") center / contain no-repeat;
 }
-.signature-header nav a:not(.nav-brand, .nav-email, .nav-back) {
-  margin-left: calc(-1 * var(--marker-space));
-  padding-left: var(--marker-space);
-}
-.signature-header .nav-email { margin-left: auto; }
+/* Leave the second column empty. Work follows About in the next cell. */
+.signature-header .nav-brand + a { grid-column: 3; }
+.signature-header nav .nav-email { grid-column: -2; min-width: 44px; }
 .nav-email .cta-icon { width: 22px; height: 22px; }
 .nav-back .cta-icon { width: 1em; height: 1em; }
 .signature-header .short-label { display: none; }
-.signature-header [aria-current] { color: var(--cobalt); }
-.signature-header [aria-current]:not(.nav-brand)::before,
-.signature-header [aria-current]:not(.nav-brand) .nav-white::before {
+.signature-header [aria-current]:not(.nav-brand) { color: var(--cobalt); }
+/* The marker sits outside the label so selection never shifts the text. */
+.signature-header [aria-current] :is(.long-label, .short-label)::before {
   content: "";
   position: absolute;
-  left: .33em;
+  right: calc(100% + .32em);
   top: calc(50% - .22em);
   width: .44em;
   height: .44em;
@@ -102,7 +94,6 @@
   align-items: inherit;
   justify-content: inherit;
   gap: inherit;
-  padding-left: inherit;
   pointer-events: none;
   user-select: none;
   color: white;
@@ -111,15 +102,23 @@
 .signature-header .nav-brand .nav-white { display: block; }
 .contact-sheet .work-register { clip-path: inset(var(--nav-overlap, 0px) 0 0); }
 #profile:target { translate: none !important; }
+@media (max-width: 880px), (min-width: 1600px) and (max-width: 1760px) {
+  .signature-header [aria-current] :is(.long-label, .short-label)::before {
+    right: calc(50% - .22em);
+    top: calc(50% + .7em);
+  }
+}
 @media (max-width: 720px) {
   .signature-header nav {
-    /* The half column is too narrow for the target. Use the last full cell. */
-    --mail-center: var(--module-size);
-    --label-gap: clamp(30px, 7vw, 36px);
-    padding-left: 5%;
-    font-size: clamp(15px, 4vw, 19px);
+    /* Count only full cells on small screens. */
+    grid-template-columns: var(--columns);
+    padding-inline: var(--grid-offset);
+    font-size: clamp(13px, var(--module-size) * .32, 19px);
   }
   .signature-header nav a { gap: 4px; }
   .signature-header .long-label { display: none; }
   .signature-header .short-label { display: inline; }
+}
+@media (max-width: 800px) {
+  .signature-header .nav-back .cta-icon { display: none; }
 }
