@@ -192,14 +192,22 @@
   .work-preview:focus-visible { outline-color: white; }
 }
 
-/* Leave the page grid exposed everywhere except the two occupied panels. */
+/* Round both the natural list height and its viewport minimum to whole cells. */
 .work-browser.contact-sheet {
   --hairline: #d7d9de;
   --inset: clamp(10px, 1.3vw, 22px);
   height: calc-size(auto, round(up, size, var(--module-size)));
+  min-height: round(up, var(--field-height), var(--module-size));
   color: var(--ink);
   background: transparent;
 }
+/* The heading keeps its natural height. Share the remaining space across the rows. */
+.contact-sheet .work-register {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: white;
+}
+.contact-sheet .work-entries { padding-bottom: 0; }
 .contact-sheet::before,
 .contact-sheet::after { content: none; }
 /* Half-pixel grid strokes can disappear when the browser is zoomed out. */
@@ -221,7 +229,6 @@
   letter-spacing: -.032em;
   color: var(--ink);
 }
-.contact-sheet li:last-child a { border-bottom: 1px solid var(--hairline); }
 .contact-sheet .work-number { transform: none; color: #62646f; }
 .contact-sheet .work-entries a[aria-current],
 .contact-sheet [aria-current] .work-number,
@@ -270,13 +277,11 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
     --list-columns: 3;
     --art-columns: 4;
     grid-template-columns: repeat(var(--inner-columns), minmax(0, 1fr));
-    grid-template-rows: auto;
+    grid-template-rows: 1fr;
     padding-inline: var(--grid-offset);
   }
   .contact-sheet .work-register {
-    display: block;
     grid-area: 1 / var(--list-start) / 2 / span var(--list-columns);
-    background: white;
     margin: var(--panel-inset);
   }
   .contact-sheet :is(.work-heading, .work-entries) {
@@ -333,10 +338,8 @@ img.work-thumb { box-shadow: 0 0 0 1px rgb(25 25 25 / .07); }
     grid-template-rows: var(--preview-height) 1fr;
   }
   .contact-sheet .work-register {
-    display: block;
     grid-row: 2;
     margin-inline: var(--grid-offset);
-    background: white;
   }
   .contact-sheet :is(.work-heading, .work-entries) { padding-inline: var(--inset); }
   .contact-sheet .work-preview { grid-row: 1; background: white; }

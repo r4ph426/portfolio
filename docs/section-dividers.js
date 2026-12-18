@@ -84,6 +84,29 @@
   window.addEventListener('hashchange', restoreProject);
   window.addEventListener('load', restoreProject);
 
+  // Align only the work section, measuring its start from the page grid.
+  const grid = section.closest('#work-grid');
+  if (grid && section.matches('.contact-sheet')) {
+    const nativeHeight = CSS.supports('height', 'calc-size(auto, round(up, size, 1px))');
+    function alignWork() {
+      section.style.marginTop = '';
+      if (!nativeHeight) section.style.height = '';
+      const columns = Number(getComputedStyle(grid).getPropertyValue('--inner-columns'));
+      const field = grid.getBoundingClientRect();
+      const unit = field.width / (columns + 1);
+      if (!unit) return;
+      const box = section.getBoundingClientRect();
+      const top = box.top - field.top;
+      const snap = size => Math.ceil((size - .01) / unit) * unit;
+      section.style.marginTop = Math.max(0, snap(top) - top) + 'px';
+      if (!nativeHeight) section.style.height = snap(box.height) + 'px';
+    }
+    alignWork();
+    window.addEventListener('resize', alignWork);
+    document.fonts.ready.then(alignWork);
+    new ResizeObserver(alignWork).observe(grid.querySelector('.work-intro'));
+  }
+
   // Warm the other covers just before the list enters the viewport.
   const observer = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
