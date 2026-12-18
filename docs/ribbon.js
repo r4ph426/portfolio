@@ -175,7 +175,7 @@ const holdTime = 1000;
 const dotBounceTime = 180;
 let dotLanded = false;
 const morphTime = 1000;
-let morphSamples;
+const morphSamples = [];
 let sceneTime = 0;
 
 const pluckButton = document.querySelector('.pluck-button');
@@ -285,6 +285,7 @@ function cubicHandle([a, b, c, d], point, t, step) {
   ));
 }
 
+let ribbonPieces;
 function paintRibbon(curve) {
   track.setAttribute('d', curve);
   const points = Array.from(curve.matchAll(pointPattern), match => [Number(match[1]), Number(match[2])]);
@@ -311,6 +312,8 @@ function paintRibbon(curve) {
       totalLength += length;
     }
   }
+
+  ribbonPieces = pieces;
 
   // Use the same three color cycles across every frame of the lettering morph.
   const colorScale = letteringShape && totalLength ? 1830 / totalLength : scale;
@@ -549,14 +552,24 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   });
 }
 
-function morphLoopScene(nextIndex, progress, time) {
-  morphSamples ??= loopScenes.map(scene => {
+// Spread path measurements across frames so the first lettering morph can't
+// stall the return to the hero. Keep the same 81 samples per scene.
+function* measureLoopScenes() {
+  for (const scene of loopScenes) {
     const path = document.createElementNS(svg.namespaceURI, 'path');
     path.setAttribute('d', smoothJoins(scene.curve));
     const length = path.getTotalLength();
-    return Array.from({length: 81}, (_, index) => path.getPointAtLength(length * index / 80));
-  });
+    const samples = [];
+    for (let index = 0; index <= 80; index++) {
+      samples.push(path.getPointAtLength(length * index / 80));
+      yield;
+    }
+    morphSamples.push(samples);
+  }
+}
+const loopMeasurements = measureLoopScenes();
 
+function morphLoopScene(nextIndex, progress, time) {
   const start = morphSamples[sceneIndex];
   const end = morphSamples[nextIndex];
   const mix = (a, b) => a + (b - a) * progress;
@@ -618,6 +631,13 @@ function showLoopScene() {
 
 function advanceLoop(elapsed) {
   if (pointer || pulse) return;
+  if (morphSamples.length < loopScenes.length) {
+    const deadline = performance.now() + 4;
+    while (performance.now() < deadline) {
+      if (loopMeasurements.next().done) break;
+    }
+    if (morphSamples.length < loopScenes.length && sceneTime + elapsed >= holdTime) return;
+  }
   sceneTime += elapsed;
   if (sceneTime < holdTime) {
     const dot = loopScenes[sceneIndex].dot;
@@ -678,15 +698,17 @@ function layout() {
   }
   dotStudy?.reset();
 }
-const ribbonCloud = document.createElementNS(svg.namespaceURI, 'g');
-ribbonCloud.style.pointerEvents = 'none';
-svg.append(ribbonCloud);
+const ribbonCloud = document.createElement('canvas');
+ribbonCloud.className = 'ribbon-particles';
+ribbonCloud.hidden = true;
+svg.after(ribbonCloud);
+const cloudContext = ribbonCloud.getContext('2d');
 const gridCrosses = document.createElementNS(svg.namespaceURI, 'path');
 gridCrosses.setAttribute('fill', 'none');
 gridCrosses.setAttribute('stroke', '#1939ff');
 gridCrosses.setAttribute('stroke-linecap', 'round');
 gridCrosses.setAttribute('vector-effect', 'non-scaling-stroke');
-ribbonCloud.after(gridCrosses);
+svg.append(gridCrosses);
 let cloudParticles = [];
 let dissolveProgress = 0;
 
@@ -700,6 +722,39 @@ function ribbonScrollState(gridTop) {
 function smoothRange(value, start, end) {
   const progress = Math.max(0, Math.min(1, (value - start) / (end - start)));
   return progress * progress * (3 - 2 * progress);
+}
+
+// Reuse the measured Bézier segments from the last painted frame. Sampling the
+// whole SVG path for every dot was especially costly mid-morph.
+function seedCloud() {
+  const stroke = parseFloat(getComputedStyle(track).strokeWidth) || letteringWidth;
+  let distance = 0;
+  let along = 0;
+  for (const {start, handleA, handleB, end, length} of ribbonPieces) {
+    const curve = [start, handleA, handleB, end];
+    for (; along < distance + length; along += 8) {
+      const t = (along - distance) / length;
+      const [x, y] = cubicPoint(curve, t);
+      const [nx, ny] = cubicPoint(curve, Math.min(1, t + .01));
+      const angle = Math.atan2(ny - y, nx - x);
+      const color = blueAt(along);
+      for (let row = -2; row <= 2; row++) {
+        const seed = Math.sin(along * 2.13 + row * 17.2);
+        const spread = (row + seed * .42) * stroke / 4.9;
+        const phase = along * 2.399963 + row * 1.73;
+        cloudParticles.push({
+          color, radius: .55 + Math.abs(seed) * .85,
+          x: x - Math.sin(angle) * spread,
+          y: y + Math.cos(angle) * spread,
+          dx: Math.cos(along * .042 + row * 2.1) * (35 + 70 * Math.abs(seed)),
+          dy: Math.sin(along * .039 + row * 2.3) * (30 + 95 * Math.abs(seed)),
+          delay: .27 * Math.abs(seed),
+          cos: Math.cos(phase), sin: Math.sin(phase)
+        });
+      }
+    }
+    distance += length;
+  }
 }
 
 function updateRibbonDissolve() {
@@ -724,7 +779,7 @@ function updateRibbonDissolve() {
   svg.style.translate = reduced.matches || nativeScroll.matches ? '' : '0 ' + Math.min(scrollY, end) + 'px';
   if (!motion) {
     if (dissolveProgress) {
-      ribbonCloud.replaceChildren();
+      ribbonCloud.hidden = true;
       gridCrosses.removeAttribute('d');
       cloudParticles = [];
       for (const layer of ribbonLayers) {
@@ -737,35 +792,11 @@ function updateRibbonDissolve() {
   }
   dissolveProgress = motion;
 
-  if (!cloudParticles.length) {
-    const length = track.getTotalLength();
-    const stroke = parseFloat(getComputedStyle(track).strokeWidth) || letteringWidth;
-    const fragment = document.createDocumentFragment();
-    for (let along = 0; along < length; along += 8) {
-      const center = track.getPointAtLength(along);
-      const next = track.getPointAtLength(Math.min(length, along + 1));
-      const angle = Math.atan2(next.y - center.y, next.x - center.x);
-      for (let row = -2; row <= 2; row++) {
-        const seed = Math.sin(along * 2.13 + row * 17.2);
-        const spread = (row + seed * .42) * stroke / 4.9;
-        const dot = document.createElementNS(svg.namespaceURI, 'circle');
-        dot.setAttribute('fill', blueAt(along));
-        const radius = .55 + Math.abs(seed) * .85;
-        dot.setAttribute('r', radius);
-        fragment.append(dot);
-        cloudParticles.push({
-          dot, radius,
-          x: center.x - Math.sin(angle) * spread,
-          y: center.y + Math.cos(angle) * spread,
-          dx: Math.cos(along * .042 + row * 2.1) * (35 + 70 * Math.abs(seed)),
-          dy: Math.sin(along * .039 + row * 2.3) * (30 + 95 * Math.abs(seed)),
-          delay: .27 * Math.abs(seed),
-          phase: along * 2.399963 + row * 1.73
-        });
-      }
-    }
-    ribbonCloud.append(fragment);
-
+  ribbonCloud.hidden = motion === 1;
+  if (motion === 1) {
+    for (const layer of ribbonLayers) layer.style.visibility = 'hidden';
+    gridCrosses.removeAttribute('d');
+    return;
   }
 
   const matrix = svg.getScreenCTM();
@@ -783,11 +814,10 @@ function updateRibbonDissolve() {
     layer.style.opacity = ink;
     layer.style.visibility = ink ? '' : 'hidden';
   }
-  ribbonCloud.style.visibility = motion === 1 ? 'hidden' : '';
   const crossEase = smoothRange(motion, .68, .98);
   const arm = cell / 2 * crossEase;
   const marks = [];
-  if (motion > .68 && motion < 1 && cell > 0) {
+  if (motion > .68 && cell > 0) {
     const firstY = gridY + Math.max(0, Math.floor(-gridY / cell)) * cell;
     for (let y = firstY; y <= innerHeight + cell; y += cell) {
       for (let x = left; x <= right + .01; x += cell) {
@@ -802,27 +832,40 @@ function updateRibbonDissolve() {
   gridCrosses.setAttribute('stroke-width', 2.6 - 1.6 * crossEase);
   gridCrosses.setAttribute('opacity', .25 * smoothRange(motion, .68, .87) *
     (1 - smoothRange(motion, .84, 1)));
-  if (motion === 1) return;
+  if (!cloudContext) return;
 
-  for (const {dot, radius, x, y, dx, dy, delay, phase} of cloudParticles) {
+  // Draw in the same coordinates as the ribbon without updating thousands of SVG nodes.
+  if (!cloudParticles.length) seedCloud();
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  const width = Math.round(innerWidth * ratio);
+  const height = Math.round(innerHeight * ratio);
+  if (ribbonCloud.width !== width || ribbonCloud.height !== height) {
+    ribbonCloud.width = width;
+    ribbonCloud.height = height;
+  }
+  cloudContext.resetTransform();
+  cloudContext.clearRect(0, 0, width, height);
+  cloudContext.setTransform(matrix.a * ratio, 0, 0, matrix.d * ratio, matrix.e * ratio, matrix.f * ratio);
+  for (const {color, radius, x, y, dx, dy, delay, cos, sin} of cloudParticles) {
     const drift = smoothRange(motion, .06 + delay * .35, .47 + delay * .20);
     const gather = smoothRange(motion, .25 + delay * .45, .83 + delay * .40);
     const px = x + dx * drift;
     const py = y + dy * drift;
     const targetX = Math.min(right, Math.max(left,
-      snap((x + dx) * matrix.a + matrix.e + Math.cos(phase) * cell * .18, left)));
+      snap((x + dx) * matrix.a + matrix.e + cos * cell * .18, left)));
     const targetRow = Math.max(0, Math.round(
-      ((y + dy) * matrix.d + matrix.f + Math.sin(phase) * cell * .18 - landingGridY) / cell));
+      ((y + dy) * matrix.d + matrix.f + sin * cell * .18 - landingGridY) / cell));
     const targetY = gridY + targetRow * cell;
 
     // Let each particle arc toward its intersection while the grid moves into view.
     const arc = 4 * gather * (1 - gather) * cell * .21;
-    dot.setAttribute('cx', px + ((targetX - matrix.e) / matrix.a - px) * gather +
-      Math.cos(phase) * arc / matrix.a);
-    dot.setAttribute('cy', py + ((targetY - matrix.f) / matrix.d - py) * gather +
-      Math.sin(phase) * arc / matrix.d);
-    dot.setAttribute('r', radius * (1.65 - .65 * drift));
-    dot.setAttribute('opacity', (1 - ink) * (1 - smoothRange(motion, .76 + delay * .34, .99)));
+    const cx = px + ((targetX - matrix.e) / matrix.a - px) * gather + cos * arc / matrix.a;
+    const cy = py + ((targetY - matrix.f) / matrix.d - py) * gather + sin * arc / matrix.d;
+    cloudContext.fillStyle = color;
+    cloudContext.globalAlpha = (1 - ink) * (1 - smoothRange(motion, .76 + delay * .34, .99));
+    cloudContext.beginPath();
+    cloudContext.arc(cx, cy, radius * (1.65 - .65 * drift), 0, Math.PI * 2);
+    cloudContext.fill();
   }
 }
 
@@ -899,15 +942,23 @@ reduced.addEventListener('change', () => {
 });
 
 const workIndex = document.querySelector('.work-index');
-const workIntro = workIndex?.querySelector('.work-intro');
+const aboutPanel = workIndex?.querySelector('.about-panel');
 
-if (workIntro) {
+// Measure the panel's resting position, including its grid margin but excluding the reveal.
+function panelTop(panel) {
+  const translateY = parseFloat(panel.style.translate.split(' ')[1]) || 0;
+  return panel.getBoundingClientRect().top - translateY;
+}
+
+if (aboutPanel) {
   const heroRestLimit = 12;
   const gridLandingInset = 96;
   const arrivalTolerance = 2;
-  const transitionDuration = 3500;
+  const transitionDuration = 2000;
   let previousScroll = window.scrollY;
   let transitionFrame = 0;
+  let direction = 0;
+  let reverseDistance = 0;
   const scrollCue = document.querySelector('.scroll-for-more');
   const returnLink = document.querySelector('.return-to-top');
 
@@ -918,30 +969,30 @@ if (workIntro) {
   }
 
   function gridLanding() {
-    const introPadding = parseFloat(getComputedStyle(workIntro).paddingTop);
-    return Math.round(window.scrollY + workIntro.getBoundingClientRect().top + introPadding - gridLandingInset);
+    return Math.round(window.scrollY + panelTop(aboutPanel) - gridLandingInset);
   }
 
   function finishTransition() {
     cancelAnimationFrame(transitionFrame);
     transitionFrame = 0;
+    direction = reverseDistance = 0;
     previousScroll = window.scrollY;
   }
 
-  function forwardEase(progress) {
-    const smoothStep = progress * progress * (3 - 2 * progress);
-    const easeOut = progress * (2 - progress);
-    return .75 * smoothStep + .25 * easeOut;
-  }
-
-  function startTransition(from, to) {
-    if (transitionFrame) return;
+  function startTransition(nextDirection, landing = gridLanding()) {
+    finishTransition();
+    const from = window.scrollY;
+    const to = nextDirection > 0 ? landing : 0;
+    if (from === to) return;
+    direction = nextDirection;
+    // A reversal travels only the remaining distance, starting at the current frame.
+    const duration = transitionDuration * Math.sqrt(Math.abs(to - from) / landing);
     const start = performance.now();
-    const returning = to < from;
 
     function step(now) {
-      const progress = Math.min(1, Math.max(0, (now - start) / transitionDuration));
-      const eased = returning ? 1 - forwardEase(1 - progress) : forwardEase(progress);
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
+      // Keep the immediate start, then ease both speed and acceleration to zero.
+      const eased = 1 - (1 - progress) ** 3 * (1 + 2 * progress + 2 * progress ** 2);
       window.scrollTo({top: from + (to - from) * eased, behavior: 'instant'});
       if (progress < 1) transitionFrame = requestAnimationFrame(step);
       else finishTransition();
@@ -959,34 +1010,46 @@ if (workIntro) {
 
     const landing = gridLanding();
     if (position <= heroRestLimit || position >= landing - arrivalTolerance) return;
-    startTransition(position, delta > 0 ? landing : 0);
+    startTransition(Math.sign(delta), landing);
   }, {passive: true});
 
   function handleVerticalGesture(event, deltaY) {
     if (nativeScroll.matches || reduced.matches || !event.cancelable) return;
     if (transitionFrame) {
       event.preventDefault();
+      // Ignore tiny trackpad rebounds, but follow a deliberate change of direction.
+      reverseDistance = deltaY * direction < 0 ? reverseDistance + Math.abs(deltaY) : 0;
+      if (reverseDistance >= 4) startTransition(-direction);
       return;
     }
 
     const position = window.scrollY;
     const landing = gridLanding();
-    // Take over at the landing before the browser starts its own reverse scroll.
-    if (deltaY < 0 && Math.abs(position - landing) <= arrivalTolerance) {
+    if ((deltaY < 0 && Math.abs(position - landing) <= arrivalTolerance) ||
+        (deltaY > 0 && position <= heroRestLimit && deltaY >= heroRestLimit)) {
       event.preventDefault();
-      startTransition(position, 0);
+      startTransition(Math.sign(deltaY), landing);
     }
   }
 
   window.addEventListener('wheel', event => {
     if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-    handleVerticalGesture(event, event.deltaY);
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight : 1;
+    handleVerticalGesture(event, event.deltaY * unit);
   }, {passive: false});
+
+  window.addEventListener('keydown', event => {
+    if (!transitionFrame || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    if (event.key === 'ArrowUp' || event.key === 'PageUp') handleVerticalGesture(event, -40);
+    if (event.key === 'ArrowDown' || event.key === 'PageDown') handleVerticalGesture(event, 40);
+    if (event.key === 'Home' || event.key === 'End') finishTransition();
+  });
 
   scrollCue.addEventListener('click', event => {
     if (nativeScroll.matches || reduced.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    startTransition(window.scrollY, gridLanding());
+    startTransition(1);
   });
   window.addEventListener('pageshow', updateScrollCue);
   updateScrollCue();
@@ -1037,16 +1100,13 @@ if (workPanels?.length) {
       paper.style.setProperty('--hero-dot-fade-start', Math.max(0, gridTop - paperTop - viewport * .28) + 'px');
       paper.style.setProperty('--hero-dot-fade-end', Math.max(0, gridTop - paperTop) + 'px');
       const settle = clamp((progress - .94) / .06);
-      workIndex.style.setProperty('--grid-settle', reduced.matches || quietGrid ? 1 : settle);
-      if (quietGrid) {
-        workIndex.style.setProperty('--grid-reveal', '100%');
-        workIndex.style.setProperty('--grid-settle', reduced.matches ? 1 : smoothRange(progress, .83, 1));
-      }
+      const gridOpacity = quietGrid ? smoothRange(progress, .83, 1) : settle;
+      workIndex.style.setProperty('--grid-settle', reduced.matches ? 1 : gridOpacity);
+      if (quietGrid) workIndex.style.setProperty('--grid-reveal', '100%');
       let contentReveal = 0;
       const aboutLinked = location.hash === '#about' || location.hash === '#profile';
       for (const panel of workPanels) {
-        const panelTop = panel.getBoundingClientRect().top - (parseFloat(panel.style.translate.split(' ')[1]) || 0);
-        const inView = smoothRange(viewport - panelTop, viewport * .14, viewport * .36);
+        const inView = smoothRange(viewport - panelTop(panel), viewport * .02, viewport * .44);
         const reveal = reduced.matches || aboutLinked ? 1 : inView * smoothRange(progress, .85, 1);
         contentReveal = Math.max(contentReveal, reveal);
         panel.style.translate = '0 ' + (1 - reveal) * 48 + 'px';
