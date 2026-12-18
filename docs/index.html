@@ -16,6 +16,8 @@
 <script defer src="./signature-footer.js?v=1"></script>
 <link rel="stylesheet" href="./project-transition.css?v=2">
 <script src="./project-transition.js"></script>
+<link rel="stylesheet" href="./section-dividers.css?v=3">
+<script defer src="./section-dividers.js?v=1"></script>
 </head>
 <body class="ribbon-page">
 <main id="top">
@@ -32,7 +34,7 @@
     <nav aria-label="Portfolio">
       <a href="#top">home</a>
       <a href="#profile">about me</a>
-      <a href="#work-title">selected work</a>
+      <a href="#work-divider">selected work</a>
     </nav>
   </details>
   <a class="cta header-contact" href="mailto:hello@ra-re.agency">
@@ -70,7 +72,7 @@
   <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="./assets/interface-icons.svg?v=3#speaker-muted"/></svg>
 </button></div>
 </div>
-<section class="work-index" id="work-grid" aria-labelledby="work-title">
+<section class="work-index has-section-dividers" id="work-grid" aria-labelledby="work-title">
   <div class="work-intro frame" id="about">
     <figure class="about-portrait">
       <img src="./media/profile/raphael-regli-cobalt.jpg" width="1122" height="1402" alt="Portrait of Raphael Regli in cobalt blue" loading="lazy" decoding="async">
@@ -88,7 +90,19 @@
   </div>
 <div class="project-index catalog" id="more-work">
   <section class="project-group" aria-labelledby="work-title">
-    <h2 id="work-title">selected work</h2>
+    <header class="section-divider" id="work-divider" aria-labelledby="work-title">
+      <div class="section-divider-panel section-divider-chapter" data-divider-panel="chapter"><p class="section-divider-measure">01 / selected work</p></div>
+      <div class="section-divider-panel section-divider-brand" data-divider-panel="brand"><p class="section-divider-measure">ra.re / raphael regli</p></div>
+      <div class="section-divider-panel section-divider-heading" data-divider-panel="heading"><h2 class="section-divider-title section-divider-measure" id="work-title"><span>selected</span><span>work</span></h2></div>
+      <nav class="section-divider-panel section-divider-index" data-divider-panel="index" aria-label="Selected work index">
+        <div class="section-divider-measure"><p class="section-divider-index-label">selected entries</p><ol>
+          <li><a href="#wechselspiel"><span class="section-divider-number">01</span><span>wechselspiel</span><svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-down-right"/></svg></a></li>
+          <li><a href="#design-daily"><span class="section-divider-number">02</span><span>design / daily</span><svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-down-right"/></svg></a></li>
+          <li><a href="#deck-studio"><span class="section-divider-number">03</span><span>deck studio</span><svg aria-hidden="true"><use href="./assets/interface-icons.svg?v=3#arrow-down-right"/></svg></a></li>
+        </ol></div>
+      </nav>
+      <div class="section-divider-panel section-divider-meta" data-divider-panel="meta"><p class="section-divider-measure">13 projects</p></div>
+    </header>
     <ul class="project-grid">
       <li class="project-card" id="wechselspiel">
         <a href="work/wechselspiel.html">
