@@ -1,6 +1,6 @@
 /* The split bisects the centre square on both the 7 and 15 column grids. */
 /* The footer already rounds its start up to the next grid line. */
-#more-work { padding-block: calc(2 * var(--module-size)) var(--module-size); }
+#more-work { padding-block: calc(3 * var(--module-size)) var(--module-size); }
 .hero-menu[data-chapter="2"] { background: white; }
 .work-browser {
   --nav-height: 60px;
